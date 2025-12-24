@@ -255,6 +255,21 @@ def init_db():
         db.create_all()
         print("Database initialized successfully")
 
+# Initialize database on app startup (works with both direct run and Gunicorn)
+# This ensures tables are created when the app starts, even with Gunicorn
+_db_initialized = False
+
+def ensure_db_initialized():
+    """Ensure database tables are created (only once)"""
+    global _db_initialized
+    if not _db_initialized:
+        with app.app_context():
+            db.create_all()
+            _db_initialized = True
+            print("Database tables initialized")
+
+# Initialize on module load
+ensure_db_initialized()
 
 if __name__ == '__main__':
     # Initialize database
